@@ -47,6 +47,10 @@ import com.example.study.ui.theme.DuoPeachShadow
 import com.example.study.ui.theme.DuoChocolate
 import com.example.study.ui.theme.DuoGreenSoft
 import com.example.study.ui.theme.onColorFor
+import androidx.compose.foundation.border
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.lerp
 
 /** 按钮语义色：主操作 / 正确(掌握) / 学习中 / 危险 / 次要。 */
 enum class DuoButtonStyle { Primary, Correct, Learning, Danger, Secondary }
@@ -77,7 +81,7 @@ fun DuoButton(
     val interactionSource = remember { MutableInteractionSource() }
     val pressed by interactionSource.collectIsPressedAsState()
     val offsetY by animateDpAsState(
-        targetValue = if (pressed && enabled) 4.dp else 0.dp,
+        targetValue = if (pressed && enabled) 1.dp else 0.dp,
         label = "duo-button-press"
     )
     // 按下时整体轻微缩小，松开回弹，形成多邻国按钮的「软按压」手感
@@ -89,7 +93,7 @@ fun DuoButton(
         ),
         label = "duo-button-scale"
     )
-    val shape = RoundedCornerShape(16.dp)
+    val shape = RoundedCornerShape(20.dp)
     val faceColor = when {
         !enabled -> DuoSurface
         else -> colors.face
@@ -103,15 +107,14 @@ fun DuoButton(
         else -> onColorFor(faceColor)
     }
 
-    Box(modifier = modifier.height(56.dp)) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(52.dp)
-                .offset(y = 4.dp)
-                .clip(shape)
-                .background(shadowColor)
+    val faceBrush = Brush.verticalGradient(
+        colors = listOf(
+            lerp(faceColor, Color.White, 0.22f),
+            faceColor,
+            lerp(faceColor, shadowColor, 0.18f)
         )
+    )
+    Box(modifier = modifier.height(56.dp), contentAlignment = Alignment.Center) {
         Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -121,8 +124,15 @@ fun DuoButton(
                     scaleX = scale
                     scaleY = scale
                 }
+                .shadow(
+                    elevation = if (enabled) 10.dp else 0.dp,
+                    shape = shape,
+                    ambientColor = Color.Black.copy(alpha = 0.10f),
+                    spotColor = Color.Black.copy(alpha = 0.14f)
+                )
                 .clip(shape)
-                .background(faceColor)
+                .background(faceBrush)
+                .border(1.dp, Color.White.copy(alpha = 0.28f), shape)
                 .clickable(
                     enabled = enabled,
                     interactionSource = interactionSource,

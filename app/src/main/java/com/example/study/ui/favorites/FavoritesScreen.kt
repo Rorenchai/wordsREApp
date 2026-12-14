@@ -1,5 +1,6 @@
 package com.example.study.ui.favorites
 
+import com.example.study.ui.components.hyperBackgroundBrush
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -82,7 +83,7 @@ fun FavoritesScreen(modifier: Modifier = Modifier) {
         viewModel.clearMessage()
     }
 
-    Box(modifier = modifier.fillMaxSize().background(DuoBackground)) {
+    Box(modifier = modifier.fillMaxSize().background(hyperBackgroundBrush())) {
         Column(modifier = Modifier.fillMaxSize()) {
             Row(
                 modifier = Modifier

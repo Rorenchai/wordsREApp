@@ -1,5 +1,8 @@
 ﻿package com.example.study.ui.settings
 
+import androidx.compose.ui.draw.shadow
+import androidx.compose.animation.animateContentSize
+import com.example.study.ui.components.hyperBackgroundBrush
 import android.content.Context
 import android.content.Intent
 import android.graphics.BitmapFactory
@@ -170,7 +173,7 @@ fun SettingsScreen(
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(DuoBackground)
+            .background(hyperBackgroundBrush())
     ) {
         Column(
             modifier = Modifier
@@ -410,7 +413,7 @@ fun SettingsScreen(
                 }
             }
 
-            SettingsGroupEntry(title = "关于与许可", summary = "版本 1.3.1", entryKey = "about", currentKey = currentPage, onToggle = { currentPage = it }) {
+            SettingsGroupEntry(title = "关于与许可", summary = "版本 1.3.2", entryKey = "about", currentKey = currentPage, onToggle = { currentPage = it }) {
                 Text(
                     text = "词库来源：KyleBing/english-vocabulary（BSD 3-Clause License）· PETS 词库由项目整理\n" +
                         "发音：内置 Piper 神经网络女声（LJSpeech，离线），不依赖系统 TTS\n" +
@@ -436,7 +439,7 @@ fun SettingsScreen(
                     }
                 }
                 Text(
-                    text = "版本 1.3.1 · 单词记忆卡",
+                    text = "版本 1.3.2 · 单词记忆卡",
                     style = MaterialTheme.typography.bodySmall,
                     color = DuoTextSecondary
                 )
@@ -589,12 +592,27 @@ private fun SettingsGroupEntry(
     content: @Composable () -> Unit
 ) {
     val expanded = currentKey == entryKey
-    Column {
+    val shape = RoundedCornerShape(20.dp)
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .shadow(
+                elevation = 8.dp,
+                shape = shape,
+                ambientColor = Color.Black.copy(alpha = 0.05f),
+                spotColor = Color.Black.copy(alpha = 0.07f)
+            )
+            .clip(shape)
+            .background(DuoCard.copy(alpha = 0.78f))
+            .border(1.dp, DuoBorder.copy(alpha = 0.55f), shape)
+            .animateContentSize()
+            .padding(horizontal = 16.dp, vertical = 2.dp)
+    ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .clickable { onToggle(if (expanded) null else entryKey) }
-                .padding(horizontal = 4.dp, vertical = 12.dp),
+                .padding(horizontal = 2.dp, vertical = 12.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -620,7 +638,7 @@ private fun SettingsGroupEntry(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(start = 4.dp, end = 4.dp, top = 2.dp, bottom = 8.dp),
+                    .padding(start = 2.dp, end = 2.dp, top = 2.dp, bottom = 10.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 content()

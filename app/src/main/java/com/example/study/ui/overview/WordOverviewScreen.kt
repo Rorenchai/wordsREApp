@@ -1,5 +1,6 @@
 package com.example.study.ui.overview
 
+import com.example.study.ui.components.hyperBackgroundBrush
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -78,7 +79,7 @@ fun WordOverviewScreen(
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(DuoBackground)
+            .background(hyperBackgroundBrush())
     ) {
         Column(
             modifier = Modifier

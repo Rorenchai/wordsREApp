@@ -1,5 +1,6 @@
 package com.example.study.ui.records
 
+import com.example.study.ui.components.hyperBackgroundBrush
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.Canvas
@@ -70,7 +71,7 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 
 @Composable
 fun RecordsScreen(onOpenWrongBook: () -> Unit, onOpenVocab: () -> Unit, modifier: Modifier = Modifier) {
-    Box(modifier = modifier.fillMaxSize().background(DuoBackground)) {
+    Box(modifier = modifier.fillMaxSize().background(hyperBackgroundBrush())) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -355,7 +356,7 @@ private fun CheckInCard(
         Text(
             text = when {
                 checkedToday -> "今天已打卡 · 连续 ${stats.streak} 天，明天继续保持"
-                stats.todayStudied > 0 -> "今天已学 ${stats.todayStudied} 个单词，完成打卡可领取学习能量"
+                stats.todayStudied > 0 -> "今天已学 ${stats.todayStudied} 个单词，完成打卡可领取积分"
                 else -> "今天还没有学习记录，先学几个单词再打卡吧"
             },
             style = MaterialTheme.typography.bodySmall,

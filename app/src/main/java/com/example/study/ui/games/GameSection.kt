@@ -91,7 +91,7 @@ fun GameSection(
             )
         }
 
-        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
             GameTile(
                 icon = Icons.Outlined.Translate,
                 name = "看词选译",
@@ -104,8 +104,6 @@ fun GameSection(
                 onClick = { onOpenGame("listening", state.planMode) },
                 modifier = Modifier.weight(1f)
             )
-        }
-        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             GameTile(
                 icon = Icons.Outlined.Keyboard,
                 name = "单词拼写",
@@ -133,12 +131,12 @@ private fun GameTile(
     Column(
         modifier = modifier
             .clickable(onClick = onClick)
-            .padding(vertical = 8.dp, horizontal = 6.dp),
+            .padding(vertical = 4.dp, horizontal = 2.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Box(
             modifier = Modifier
-                .size(48.dp)
+                .size(46.dp)
                 .clip(CircleShape)
                 .background(DuoGreen.copy(alpha = 0.14f)),
             contentAlignment = Alignment.Center
@@ -150,10 +148,10 @@ private fun GameTile(
                 modifier = Modifier.size(25.dp)
             )
         }
-        Spacer(Modifier.height(6.dp))
+        Spacer(Modifier.height(4.dp))
         Text(
             text = name,
-            style = MaterialTheme.typography.bodySmall,
+            style = MaterialTheme.typography.labelSmall,
             color = DuoTextPrimary,
             textAlign = TextAlign.Center
         )

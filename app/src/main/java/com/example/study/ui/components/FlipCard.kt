@@ -1,6 +1,7 @@
 package com.example.study.ui.components
 
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -24,15 +25,21 @@ fun FlipCard(
 ) {
     val rotation by animateFloatAsState(
         targetValue = if (flipped) 180f else 0f,
-        animationSpec = tween(durationMillis = 450),
+        animationSpec = tween(durationMillis = 520, easing = FastOutSlowInEasing),
         label = "flip-card"
+    )
+    // 翻转过程中轻微收窄，形成更深的空间层次
+    val depthScale = 1f - 0.045f * kotlin.math.abs(
+        kotlin.math.sin(Math.toRadians(rotation.toDouble())).toFloat()
     )
 
     Box(
         modifier = modifier
             .graphicsLayer {
                 rotationY = rotation
-                cameraDistance = 12f * density
+                cameraDistance = 14f * density
+                scaleX = depthScale
+                scaleY = depthScale
             }
             .clickable(onClick = onFlip)
     ) {

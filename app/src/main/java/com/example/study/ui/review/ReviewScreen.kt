@@ -1,5 +1,6 @@
 ﻿package com.example.study.ui.review
 
+import com.example.study.ui.components.hyperBackgroundBrush
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -61,7 +62,7 @@ fun ReviewScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
         viewModel.clearMessage()
     }
 
-    Box(modifier = modifier.fillMaxSize().background(DuoBackground)) {
+    Box(modifier = modifier.fillMaxSize().background(hyperBackgroundBrush())) {
         Column(
             modifier = Modifier
                 .fillMaxSize()

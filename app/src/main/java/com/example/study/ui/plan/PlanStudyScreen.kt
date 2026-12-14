@@ -1,5 +1,6 @@
 package com.example.study.ui.plan
 
+import com.example.study.ui.components.hyperBackgroundBrush
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -67,7 +68,7 @@ fun PlanStudyScreen(mode: PlanStudyMode, onBack: () -> Unit, modifier: Modifier 
         viewModel.clearMessage()
     }
 
-    Box(modifier = modifier.fillMaxSize().background(DuoBackground)) {
+    Box(modifier = modifier.fillMaxSize().background(hyperBackgroundBrush())) {
         Column(
             modifier = Modifier
                 .fillMaxSize()

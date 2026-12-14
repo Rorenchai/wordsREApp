@@ -1,5 +1,6 @@
 package com.example.study.ui.tree
 
+import com.example.study.ui.components.hyperBackgroundBrush
 import android.app.Activity
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -92,7 +93,8 @@ fun WordFamilyScreen(
         val previous = activity?.requestedOrientation
         activity?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
         onDispose {
-            activity?.requestedOrientation = previous ?: ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+            // 词族图是横屏专用页面；退出时强制回正，避免部分机型停留在横屏。
+            activity?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
         }
     }
 
@@ -102,7 +104,7 @@ fun WordFamilyScreen(
         viewModel.clearMessage()
     }
 
-    Box(modifier = modifier.fillMaxSize().background(DuoBackground)) {
+    Box(modifier = modifier.fillMaxSize().background(hyperBackgroundBrush())) {
         Column(
             modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp)

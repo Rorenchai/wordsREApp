@@ -1,5 +1,6 @@
 package com.example.study.ui.quiz
 
+import com.example.study.ui.components.hyperBackgroundBrush
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -69,7 +70,7 @@ fun QuizScreen(onBack: () -> Unit, planMode: Boolean = false, modifier: Modifier
         viewModel.clearMessage()
     }
 
-    Box(modifier = modifier.fillMaxSize().background(DuoBackground)) {
+    Box(modifier = modifier.fillMaxSize().background(hyperBackgroundBrush())) {
         Column(
             modifier = Modifier
                 .fillMaxSize()

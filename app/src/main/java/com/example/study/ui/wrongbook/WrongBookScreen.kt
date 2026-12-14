@@ -1,5 +1,6 @@
 ﻿package com.example.study.ui.wrongbook
 
+import com.example.study.ui.components.hyperBackgroundBrush
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -71,7 +72,7 @@ fun WrongBookScreen(onBack: () -> Unit, onStartReview: () -> Unit, modifier: Mod
 
     LaunchedEffect(Unit) { viewModel.refresh() }
 
-    Box(modifier = modifier.fillMaxSize().background(DuoBackground)) {
+    Box(modifier = modifier.fillMaxSize().background(hyperBackgroundBrush())) {
         Column(modifier = Modifier.fillMaxSize()) {
             Row(
                 modifier = Modifier

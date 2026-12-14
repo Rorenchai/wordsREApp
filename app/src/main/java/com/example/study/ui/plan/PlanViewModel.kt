@@ -15,6 +15,7 @@ import com.example.study.data.plan.PlanCalendarDay
 import com.example.study.data.plan.PlanRepository
 import com.example.study.data.plan.PlanSummary
 import com.example.study.data.repo.SettingsRepository
+import com.example.study.data.repo.StudyRepository
 import com.example.study.data.repo.WordRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -31,6 +32,9 @@ data class PlanUiState(
     val summary: PlanSummary? = null,
     val todayNew: List<PlanWordDetail> = emptyList(),
     val dueReviews: List<PlanWordDetail> = emptyList(),
+    /** 首页实际学习统计：计划页的已学/已掌握以首页为准。 */
+    val homeLearnedWords: Int = 0,
+    val homeMasteredWords: Int = 0,
     // 创建表单
     val formLibrary: String = SettingsRepository.LIB_CET4,
     val libraryCounts: Map<String, Int> = emptyMap(),
@@ -53,7 +57,8 @@ data class PlanUiState(
 class PlanViewModel(
     private val planRepository: PlanRepository,
     private val wordRepository: WordRepository,
-    private val settingsRepository: SettingsRepository
+    private val settingsRepository: SettingsRepository,
+    private val studyRepository: StudyRepository
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(PlanUiState())
@@ -84,20 +89,31 @@ class PlanViewModel(
             val today = LocalDate.now()
             val active = planRepository.activePlan()
             if (active == null) {
-                _uiState.update { it.copy(loading = false, activePlan = null, summary = null) }
+                _uiState.update {
+                    it.copy(
+                        loading = false,
+                        activePlan = null,
+                        summary = null,
+                        homeLearnedWords = 0,
+                        homeMasteredWords = 0
+                    )
+                }
                 return@launch
             }
             planRepository.ensureTodayNewWords(active, today)
             val summary = planRepository.summary(active, today)
             val todayNew = planRepository.todaysNewWords(active.id, today)
             val dueReviews = planRepository.dueReviews(active, today)
+            val homeStats = studyRepository.stats(active.library)
             _uiState.update {
                 it.copy(
                     loading = false,
                     activePlan = active,
                     summary = summary,
                     todayNew = todayNew,
-                    dueReviews = dueReviews
+                    dueReviews = dueReviews,
+                    homeLearnedWords = homeStats.startedWords,
+                    homeMasteredWords = homeStats.masteredWords
                 )
             }
             refreshCalendar(active, _uiState.value.calendarYear, _uiState.value.calendarMonth)
@@ -242,7 +258,8 @@ class PlanViewModel(
                 PlanViewModel(
                     planRepository = container.planRepository,
                     wordRepository = container.wordRepository,
-                    settingsRepository = container.settingsRepository
+                    settingsRepository = container.settingsRepository,
+                    studyRepository = container.studyRepository
                 )
             }
         }

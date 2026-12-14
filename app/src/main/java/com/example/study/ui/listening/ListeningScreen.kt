@@ -1,5 +1,6 @@
 package com.example.study.ui.listening
 
+import com.example.study.ui.components.hyperBackgroundBrush
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -68,7 +69,7 @@ fun ListeningScreen(onBack: () -> Unit, planMode: Boolean = false, modifier: Mod
         viewModel.clearMessage()
     }
 
-    Box(modifier = modifier.fillMaxSize().background(DuoBackground)) {
+    Box(modifier = modifier.fillMaxSize().background(hyperBackgroundBrush())) {
         Column(
             modifier = Modifier
                 .fillMaxSize()

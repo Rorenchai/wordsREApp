@@ -1,5 +1,6 @@
 package com.example.study.ui.match
 
+import com.example.study.ui.components.hyperBackgroundBrush
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -87,7 +88,7 @@ fun MatchScreen(onBack: () -> Unit, planMode: Boolean = false, modifier: Modifie
         viewModel.clearMessage()
     }
 
-    Box(modifier = modifier.fillMaxSize().background(DuoBackground)) {
+    Box(modifier = modifier.fillMaxSize().background(hyperBackgroundBrush())) {
         Column(
             modifier = Modifier
                 .fillMaxSize()

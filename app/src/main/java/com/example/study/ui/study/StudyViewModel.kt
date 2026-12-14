@@ -7,6 +7,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.study.appContainer
+import com.example.study.data.db.PlanEntity
 import com.example.study.data.db.StudyStatus
 import com.example.study.data.db.WordEntity
 import com.example.study.data.repo.AutoReadController
@@ -34,6 +35,7 @@ data class StudyUiState(
     val library: String = SettingsRepository.LIB_CET4,
     val dailyGoal: Int = SettingsRepository.DEFAULT_DAILY_GOAL,
     val todayStudied: Int = 0,
+    val learnedWords: Int = 0,
     val streak: Int = 0,
     val word: WordEntity? = null,
     val wordStatus: Int = 0,
@@ -51,6 +53,7 @@ data class StudyUiState(
     val planTodayNewTotal: Int = 0,
     val planTodayNewLearned: Int = 0,
     val planDueReviewCount: Int = 0,
+    val planLibrary: String = "",
     val message: String? = null
 ) {
     val goalProgress: Float
@@ -83,6 +86,10 @@ class StudyViewModel(
 
     private var starting = false
 
+    /** 当前计划与今日计划新词池：首页卡片优先学习计划今日新词。 */
+    private var activePlan: PlanEntity? = null
+    private var planTodayWords: List<WordEntity> = emptyList()
+
     init {
         startInitialization()
         viewModelScope.launch {
@@ -103,6 +110,7 @@ class StudyViewModel(
                     roundSeen.addAll(studyRepository.loadRound(library, _uiState.value.filter))
                     previousWords.clear()
                     _uiState.update { it.copy(roundViewed = roundSeen.size, preparingLibrary = true) }
+                    loadPlanSummary()
                     loadNextWordInternal()
                 }
             }
@@ -198,6 +206,7 @@ class StudyViewModel(
                     flipped = false,
                     isFavorite = favorite,
                     todayStudied = stats.todayStudied,
+                    learnedWords = stats.startedWords,
                     streak = stats.streak
                 )
             }
@@ -218,13 +227,20 @@ class StudyViewModel(
             return
         }
         viewModelScope.launch {
+            val plan = activePlan
+            val isPlanNewWord = plan != null && planTodayWords.any { it.id == word.id }
             studyRepository.markStudied(word.id, status)
+            if (plan != null && isPlanNewWord) {
+                // 计划今日新词直接在首页卡片完成，计划学习进度同步推进。
+                planRepository.markNewLearned(plan, word.id, LocalDate.now())
+            }
             val stats = studyRepository.stats(state.library)
             val reachedJustNow = !state.goalReached && stats.todayStudied >= state.dailyGoal
             _uiState.update {
                 it.copy(
                     wordStatus = status,
                     todayStudied = stats.todayStudied,
+                    learnedWords = stats.startedWords,
                     streak = stats.streak,
                     message = when {
                         reachedJustNow -> "今日目标完成！继续保持"
@@ -295,6 +311,7 @@ class StudyViewModel(
             _uiState.update {
                 it.copy(
                     todayStudied = stats.todayStudied,
+                    learnedWords = stats.startedWords,
                     streak = stats.streak,
                     wordStatus = status,
                     roundViewed = persistedRound.size
@@ -313,6 +330,8 @@ class StudyViewModel(
     private suspend fun loadPlanSummary() {
         val plan = planRepository.activePlan()
         if (plan == null) {
+            activePlan = null
+            planTodayWords = emptyList()
             _uiState.update {
                 it.copy(
                     hasPlan = false,
@@ -323,14 +342,23 @@ class StudyViewModel(
                     planMasteredWords = 0,
                     planTodayNewTotal = 0,
                     planTodayNewLearned = 0,
-                    planDueReviewCount = 0
+                    planDueReviewCount = 0,
+                    planLibrary = ""
                 )
             }
             return
         }
+        activePlan = plan
         val today = LocalDate.now()
         planRepository.ensureTodayNewWords(plan, today)
         val summary = planRepository.summary(plan, today)
+        // 只有当前词库与计划一致时，首页才取计划今日新词。
+        planTodayWords = if (plan.library == _uiState.value.library) {
+            runCatching { planRepository.todaysNewWords(plan.id, today).map { it.word } }
+                .getOrDefault(emptyList())
+        } else {
+            emptyList()
+        }
         _uiState.update {
             it.copy(
                 hasPlan = true,
@@ -341,7 +369,8 @@ class StudyViewModel(
                 planMasteredWords = summary.masteredWords,
                 planTodayNewTotal = summary.todayNewTotal,
                 planTodayNewLearned = summary.todayNewLearned,
-                planDueReviewCount = summary.dueReviewCount
+                planDueReviewCount = summary.dueReviewCount,
+                planLibrary = plan.library
             )
         }
     }
@@ -363,6 +392,7 @@ class StudyViewModel(
                     flipped = false,
                     isFavorite = favorite,
                     todayStudied = stats.todayStudied,
+                    learnedWords = stats.startedWords,
                     streak = stats.streak,
                     roundViewed = roundSeen.size,
                     preparingLibrary = false
@@ -378,6 +408,13 @@ class StudyViewModel(
 
     /** 随机抽词并做本轮去重；一轮抽满仍无新词时重开一轮。抽到的词立即持久化。 */
     private suspend fun pickWord(library: String, filter: Int): WordEntity? {
+        // 计划进行中且当前词库一致：首页优先学习今日计划新词。
+        if ((filter == FILTER_ALL || filter == 0) && activePlan != null && planTodayWords.isNotEmpty()) {
+            val candidate = planTodayWords.firstOrNull { it.id !in roundSeen } ?: planTodayWords.first()
+            roundSeen.add(candidate.id)
+            studyRepository.markRoundSeen(library, filter, candidate.id)
+            return candidate
+        }
         repeat(MAX_PICK_TRIES) {
             val candidate = wordRepository.randomWord(library, filter) ?: return null
             if (roundSeen.add(candidate.id)) {

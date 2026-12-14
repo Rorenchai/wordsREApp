@@ -1,5 +1,6 @@
 package com.example.study.ui.plan
 
+import com.example.study.ui.components.hyperBackgroundBrush
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -87,7 +88,7 @@ fun PlanScreen(
         viewModel.clearMessage()
     }
 
-    Box(modifier = modifier.fillMaxSize().background(DuoBackground)) {
+    Box(modifier = modifier.fillMaxSize().background(hyperBackgroundBrush())) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -389,7 +390,8 @@ private fun PlanOverview(
             color = DuoTextSecondary
         )
         val target = summary?.targetWords ?: 0
-        val learned = summary?.learnedWords ?: 0
+        // 已学/已掌握以首页实际学习为主，避免计划词与首页统计口径不一致。
+        val learned = state.homeLearnedWords
         val progress = if (target <= 0) 0f else (learned.toFloat() / target).coerceIn(0f, 1f)
         Text(
             text = "已学 $learned / 目标 $target 词",
@@ -401,8 +403,8 @@ private fun PlanOverview(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            Text("已加入 ${summary?.addedWords ?: 0}", style = MaterialTheme.typography.bodySmall, color = DuoTextSecondary)
-            Text("已掌握 ${summary?.masteredWords ?: 0}", style = MaterialTheme.typography.bodySmall, color = DuoGreen)
+            Text("今日首页已学 ${state.homeLearnedWords}", style = MaterialTheme.typography.bodySmall, color = DuoTextSecondary)
+            Text("已掌握 ${state.homeMasteredWords}", style = MaterialTheme.typography.bodySmall, color = DuoGreen)
         }
     }
 
@@ -413,14 +415,14 @@ private fun PlanOverview(
             color = DuoTextPrimary
         )
         Text(
-            text = "按 1/2/4/7/15 天复习间隔自动安排，答对推进、答错次日重试；越过考试日期自动收口。",
+            text = "今日新词已合并进首页单词卡，点击下方按钮回到首页即可继续；复习仍在此处进行。",
             style = MaterialTheme.typography.bodySmall,
             color = DuoTextSecondary
         )
         val remainingNew = (summary?.todayNewTotal ?: 0) - (summary?.todayNewLearned ?: 0)
         val dueReviews = summary?.dueReviewCount ?: 0
         DuoButton(
-            text = "开始学习今日新词（剩余 $remainingNew）",
+            text = "去首页学习今日新词（剩余 $remainingNew）",
             onClick = onStartNew,
             modifier = Modifier.fillMaxWidth(),
             enabled = remainingNew > 0

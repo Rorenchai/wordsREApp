@@ -1,5 +1,6 @@
 package com.example.study.ui.spelling
 
+import com.example.study.ui.components.hyperBackgroundBrush
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -78,7 +79,7 @@ fun SpellingScreen(onBack: () -> Unit, planMode: Boolean = false, modifier: Modi
         viewModel.submit()
     }
 
-    Box(modifier = modifier.fillMaxSize().background(DuoBackground)) {
+    Box(modifier = modifier.fillMaxSize().background(hyperBackgroundBrush())) {
         Column(
             modifier = Modifier
                 .fillMaxSize()

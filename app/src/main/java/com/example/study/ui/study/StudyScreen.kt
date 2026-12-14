@@ -1,5 +1,6 @@
 package com.example.study.ui.study
 
+import com.example.study.ui.components.hyperBackgroundBrush
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -131,9 +132,10 @@ fun StudyScreen(
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(DuoBackground)
+            .background(hyperBackgroundBrush())
     ) {
         Column(modifier = Modifier.fillMaxSize()) {
+            StudyHeroHeader(state = state)
             // 计划与今日目标合并成一条紧凑置顶栏，滚动时固定在顶部
             StudyTopBar(
                 state = state,
@@ -141,7 +143,7 @@ fun StudyScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 18.dp)
-                    .padding(top = 10.dp, bottom = 6.dp)
+                    .padding(top = 2.dp, bottom = 6.dp)
             )
             Column(
                 modifier = Modifier
@@ -152,6 +154,9 @@ fun StudyScreen(
                     .padding(top = 6.dp, bottom = 20.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
+                if (state.hasPlan && state.planLibrary == state.library && state.planTodayNewTotal > 0) {
+                    PlanTodayStrip(state = state, onOpenPlan = onOpenPlan)
+                }
                 FilterChips(selected = state.filter, onSelect = viewModel::setFilter)
                 StudyCard(
                     state = state,
@@ -194,11 +199,61 @@ fun StudyScreen(
 }
 
 @Composable
+private fun PlanTodayStrip(state: StudyUiState, onOpenPlan: () -> Unit) {
+    val remaining = (state.planTodayNewTotal - state.planTodayNewLearned).coerceAtLeast(0)
+    val progress = if (state.planTodayNewTotal <= 0) 0f else {
+        (state.planTodayNewLearned.toFloat() / state.planTodayNewTotal).coerceIn(0f, 1f)
+    }
+    val shape = RoundedCornerShape(18.dp)
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .background(DuoCard)
+            .border(2.dp, DuoBorder, shape)
+            .clickable(onClick = onOpenPlan)
+            .padding(horizontal = 14.dp, vertical = 11.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(
+                text = if (remaining > 0) "今日计划新词" else "今日计划新词已完成",
+                style = MaterialTheme.typography.labelMedium,
+                color = DuoTextSecondary
+            )
+            Text(
+                text = if (remaining > 0) {
+                    "还剩 $remaining 个 · 首页卡片会优先出现"
+                } else {
+                    "已完成 ${state.planTodayNewLearned}/${state.planTodayNewTotal} · 待复习 ${state.planDueReviewCount} 个"
+                },
+                style = MaterialTheme.typography.bodySmall,
+                color = DuoTextPrimary
+            )
+        }
+        Box(modifier = Modifier.size(42.dp), contentAlignment = Alignment.Center) {
+            CircularProgressIndicator(
+                progress = { progress },
+                modifier = Modifier.fillMaxSize(),
+                color = DuoGreen,
+                trackColor = DuoBorder,
+                strokeWidth = 4.dp
+            )
+            Text(
+                text = "${state.planTodayNewLearned}/${state.planTodayNewTotal}",
+                style = MaterialTheme.typography.labelSmall,
+                color = DuoTextSecondary
+            )
+        }
+    }
+}
+
+@Composable
 private fun StartupSplash(error: String?, onRetry: () -> Unit) {
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(DuoBackground),
+            .background(hyperBackgroundBrush()),
         contentAlignment = Alignment.Center
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -225,6 +280,56 @@ private fun StartupSplash(error: String?, onRetry: () -> Unit) {
 }
 
 @Composable
+private fun StudyHeroHeader(state: StudyUiState) {
+    val dateText = remember {
+        java.time.LocalDate.now().format(
+            java.time.format.DateTimeFormatter.ofPattern("M月d日 EEEE", java.util.Locale.CHINA)
+        )
+    }
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 18.dp)
+            .padding(top = 8.dp, bottom = 6.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = "学习",
+                style = MaterialTheme.typography.headlineLarge,
+                color = DuoTextPrimary
+            )
+            Text(
+                text = dateText,
+                style = MaterialTheme.typography.bodySmall,
+                color = DuoTextSecondary
+            )
+        }
+        Row(
+            modifier = Modifier
+                .clip(RoundedCornerShape(percent = 50))
+                .background(DuoCard)
+                .border(1.dp, DuoBorder.copy(alpha = 0.7f), RoundedCornerShape(percent = 50))
+                .padding(horizontal = 12.dp, vertical = 7.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(
+                imageVector = Icons.Filled.LocalFireDepartment,
+                contentDescription = null,
+                tint = DuoGold,
+                modifier = Modifier.size(17.dp)
+            )
+            Spacer(Modifier.width(4.dp))
+            Text(
+                text = if (state.streak > 0) "连续 ${state.streak} 天" else "开始积累",
+                style = MaterialTheme.typography.labelSmall,
+                color = DuoTextPrimary
+            )
+        }
+    }
+}
+
+@Composable
 private fun StudyTopBar(
     state: StudyUiState,
     onOpenPlan: () -> Unit,
@@ -234,10 +339,12 @@ private fun StudyTopBar(
         Column(
             modifier = Modifier
                 .weight(1f)
-                .clip(RoundedCornerShape(12.dp))
-                .background(DuoSurface)
+                .shadow(8.dp, RoundedCornerShape(18.dp), ambientColor = Color.Black.copy(alpha = 0.06f), spotColor = Color.Black.copy(alpha = 0.08f))
+                .clip(RoundedCornerShape(18.dp))
+                .background(DuoCard)
+                .border(1.dp, DuoBorder.copy(alpha = 0.65f), RoundedCornerShape(18.dp))
                 .clickable(onClick = onOpenPlan)
-                .padding(horizontal = 12.dp, vertical = 8.dp),
+                .padding(horizontal = 14.dp, vertical = 9.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
             Row(
@@ -257,7 +364,7 @@ private fun StudyTopBar(
             }
             Text(
                 text = if (state.hasPlan) {
-                    "已学 ${state.planLearnedWords}/${state.planTargetWords}"
+                    "已学 ${state.learnedWords}/${state.planTargetWords}"
                 } else {
                     "按备考日期规划"
                 },
@@ -268,7 +375,7 @@ private fun StudyTopBar(
             )
             MiniProgress(
                 progress = if (state.hasPlan && state.planTargetWords > 0) {
-                    state.planLearnedWords.toFloat() / state.planTargetWords
+                    state.learnedWords.toFloat() / state.planTargetWords
                 } else {
                     0f
                 }
@@ -277,15 +384,17 @@ private fun StudyTopBar(
         Column(
             modifier = Modifier
                 .weight(1f)
-                .clip(RoundedCornerShape(12.dp))
-                .background(DuoSurface)
-                .padding(horizontal = 12.dp, vertical = 8.dp),
+                .shadow(8.dp, RoundedCornerShape(18.dp), ambientColor = Color.Black.copy(alpha = 0.06f), spotColor = Color.Black.copy(alpha = 0.08f))
+                .clip(RoundedCornerShape(18.dp))
+                .background(DuoCard)
+                .border(1.dp, DuoBorder.copy(alpha = 0.65f), RoundedCornerShape(18.dp))
+                .padding(horizontal = 14.dp, vertical = 9.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
-            val planGoal = state.hasPlan && state.planTodayNewTotal > 0
-            val goalDone = if (planGoal) state.planTodayNewLearned else state.todayStudied
-            val goalTotal = if (planGoal) state.planTodayNewTotal else state.dailyGoal
-            val goalProgress = if (goalTotal <= 0) 0f else (goalDone.toFloat() / goalTotal).coerceIn(0f, 1f)
+            // 今日目标以首页实际学习为准，计划只作为辅助任务提示。
+            val goalDone = state.todayStudied
+            val goalTotal = state.dailyGoal
+            val goalProgress = state.goalProgress
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween
@@ -514,7 +623,7 @@ private fun StudyCard(
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(348.dp)
+            .height(320.dp)
             .cardSwipeGestures(
                 onFlip = onFlip,
                 onNext = onNext,
@@ -766,12 +875,17 @@ private fun CardFace(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .shadow(6.dp, shape)
+            .shadow(
+                elevation = 18.dp,
+                shape = shape,
+                ambientColor = Color.Black.copy(alpha = 0.08f),
+                spotColor = Color.Black.copy(alpha = 0.10f)
+            )
             .clip(shape)
             .background(DuoCard)
             .border(
-                width = 2.dp,
-                color = if (status == StudyStatus.MASTERED) DuoSuccess else DuoBorder,
+                width = 1.dp,
+                color = if (status == StudyStatus.MASTERED) DuoSuccess.copy(alpha = 0.7f) else DuoBorder.copy(alpha = 0.7f),
                 shape = shape
             )
             .padding(22.dp)

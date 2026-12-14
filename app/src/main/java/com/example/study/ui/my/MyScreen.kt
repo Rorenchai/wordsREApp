@@ -1,5 +1,8 @@
 package com.example.study.ui.my
 
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.shadow
+import com.example.study.ui.components.hyperBackgroundBrush
 import android.content.Intent
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -101,7 +104,7 @@ fun MyScreen(
         viewModel.clearMessage()
     }
 
-    Box(modifier = modifier.fillMaxSize().background(DuoBackground)) {
+    Box(modifier = modifier.fillMaxSize().background(hyperBackgroundBrush())) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -132,11 +135,12 @@ fun MyScreen(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(18.dp))
+                    .shadow(14.dp, RoundedCornerShape(24.dp), ambientColor = Color.Black.copy(alpha = 0.07f), spotColor = Color.Black.copy(alpha = 0.09f))
+                    .clip(RoundedCornerShape(24.dp))
                     .background(DuoCard)
-                    .border(2.dp, DuoBorder, RoundedCornerShape(18.dp))
+                    .border(1.dp, DuoBorder.copy(alpha = 0.65f), RoundedCornerShape(24.dp))
                     .clickable { showProfileDialog = true }
-                    .padding(16.dp),
+                    .padding(18.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 UserAvatar(
@@ -169,9 +173,10 @@ fun MyScreen(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(16.dp))
-                    .background(DuoSurface)
-                    .border(2.dp, DuoBorder, RoundedCornerShape(16.dp))
+                    .shadow(10.dp, RoundedCornerShape(20.dp), ambientColor = Color.Black.copy(alpha = 0.05f), spotColor = Color.Black.copy(alpha = 0.07f))
+                    .clip(RoundedCornerShape(20.dp))
+                    .background(DuoCard)
+                    .border(1.dp, DuoBorder.copy(alpha = 0.65f), RoundedCornerShape(20.dp))
                     .padding(horizontal = 16.dp, vertical = 14.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
